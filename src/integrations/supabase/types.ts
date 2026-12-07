@@ -14,6 +14,19 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_owner_emails: {
+        Row: {
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
+        }
+        Relationships: []
+      }
       appointments: {
         Row: {
           id: string
@@ -330,6 +343,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_verified_carecircle_owner: {
+        Args: { account_email: string; confirmed_at: string }
         Returns: boolean
       }
     }

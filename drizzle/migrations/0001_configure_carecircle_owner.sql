@@ -1,0 +1,10 @@
+CREATE TABLE public.admin_owner_emails (email text PRIMARY KEY);
+GRANT ALL ON public.admin_owner_emails TO service_role;
+ALTER TABLE public.admin_owner_emails ENABLE ROW LEVEL SECURITY;
+INSERT INTO public.admin_owner_emails(email) VALUES ('piyushmishra2060@gmail.com');
+CREATE FUNCTION public.is_verified_carecircle_owner(account_email text, confirmed_at timestamptz) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT confirmed_at IS NOT NULL AND EXISTS(SELECT 1 FROM public.admin_owner_emails WHERE email=lower(account_email)); $$;
+REVOKE EXECUTE ON FUNCTION public.is_verified_carecircle_owner(text,timestamptz) FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION public.assign_carecircle_owner() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF TG_OP='UPDATE' AND OLD.email IS DISTINCT FROM NEW.email AND EXISTS(SELECT 1 FROM public.admin_owner_emails WHERE email=lower(OLD.email)) AND NOT public.is_verified_carecircle_owner(NEW.email,NEW.email_confirmed_at) THEN DELETE FROM public.user_roles WHERE user_id=NEW.id AND role='admin'; END IF; IF public.is_verified_carecircle_owner(NEW.email,NEW.email_confirmed_at) THEN INSERT INTO public.user_roles(user_id,role) VALUES(NEW.id,'admin') ON CONFLICT DO NOTHING; END IF; RETURN NEW; END; $$;
+CREATE TRIGGER carecircle_verified_owner AFTER INSERT OR UPDATE OF email,email_confirmed_at ON auth.users FOR EACH ROW EXECUTE FUNCTION public.assign_carecircle_owner();
+INSERT INTO public.user_roles(user_id,role) SELECT id,'admin' FROM auth.users WHERE public.is_verified_carecircle_owner(email,email_confirmed_at) ON CONFLICT DO NOTHING;
+DO $$ BEGIN IF public.is_verified_carecircle_owner('piyushmishra2060@gmail.com',NULL) THEN RAISE EXCEPTION 'Unverified owner must not be admin'; END IF; IF NOT public.is_verified_carecircle_owner('piyushmishra2060@gmail.com','2026-12-07T00:00:00Z'::timestamptz) THEN RAISE EXCEPTION 'Verified designated owner must qualify'; END IF; IF public.is_verified_carecircle_owner('another@example.com','2026-12-07T00:00:00Z'::timestamptz) THEN RAISE EXCEPTION 'Other accounts must not qualify'; END IF; END; $$;

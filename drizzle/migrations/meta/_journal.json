@@ -8,6 +8,13 @@
       "when": 1796620788945,
       "tag": "0000_carecircle_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796621500283,
+      "tag": "0001_configure_carecircle_owner",
+      "breakpoints": true
     }
   ]
 }
