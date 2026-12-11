@@ -46,7 +46,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { useCareCircle } from "./carecircle-provider";
 import {
   categories,
@@ -202,7 +201,7 @@ export function CareCircleScreen({ screen = "overview" }: { screen?: Screen }) {
       setBusy(false);
     }
   };
-  const oauth = async (provider: "google" | "lovable") => {
+  const oauth = async (provider: "google") => {
     const result = await lovable.auth.signInWithOAuth(provider, {
       redirect_uri: window.location.origin,
     });
@@ -1240,10 +1239,6 @@ export function CareCircleScreen({ screen = "overview" }: { screen?: Screen }) {
               <Button variant="google" onClick={() => void oauth("google")}>
                 <GoogleMark />
                 Continue with Google
-              </Button>
-              <Button variant="outline" onClick={() => void oauth("lovable")}>
-                <LovableMark />
-                Continue with Lovable
               </Button>
             </>
           )}
